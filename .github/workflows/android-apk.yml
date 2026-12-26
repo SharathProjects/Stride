@@ -5,6 +5,9 @@ on:
   push:
     branches: [ main, master ]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,8 +26,11 @@ jobs:
       - name: Load signing key
         env:
           KEY: ${{ secrets.STRIDE_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.STRIDE_KEY_PASSWORD }}
         run: |
-          if [ -z "$KEY" ]; then echo "::error::Add the STRIDE_KEYSTORE_BASE64 and STRIDE_KEY_PASSWORD repository secrets first (see README)."; exit 1; fi
+          for name in KEY PASSWORD; do
+            if [ -z "${!name}" ]; then echo "::error::The signing $name secret is missing. Add STRIDE_KEYSTORE_BASE64 and STRIDE_KEY_PASSWORD (see README)."; exit 1; fi
+          done
           echo "$KEY" | base64 -d > stride.jks
       - name: Build APK
         env:
@@ -36,3 +42,15 @@ jobs:
           name: stride-apk
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          apk="Stride-$version.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$apk"
+          if gh release view "v$version" >/dev/null 2>&1; then
+            gh release upload "v$version" "$apk" --clobber
+          else
+            gh release create "v$version" "$apk" --target "$GITHUB_SHA" --title "Stride $version" --generate-notes
+          fi

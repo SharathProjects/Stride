@@ -47,8 +47,7 @@ The APK is at `app/build/outputs/apk/release/app-release.apk`.
 
 1. Upload the contents of this project folder to the repository root, including `.github`.
 2. Open **Actions** and run **Build Stride APK**, or push to `main` / `master`.
-3. Download the `stride-apk` artifact from the completed run.
-4. Extract and install `app-release.apk` on your phone.
+3. When it finishes, the APK is on the **Releases** page as `Stride-<version>.apk`.
 
 ### Signing key
 
