@@ -1,0 +1,7 @@
+<resources>
+    <!-- Launch window matches the navy header, so the app opens without a white flash. -->
+    <style name="Theme.Stride" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#061440</item>
+        <item name="android:colorAccent">#0CD9E8</item>
+    </style>
+</resources>
